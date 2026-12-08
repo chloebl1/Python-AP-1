@@ -1,5 +1,5 @@
 # Créé par compteadmin, le 27/10/2026 en Python 3.7
-from datetime import datetime
+import datetime as dt
 import json
 from colorama import Fore
 
@@ -14,7 +14,7 @@ server_data = {
     'messages': [
         {
             'id': 18,
-            'reception_date': datetime.now(),
+            'reception_date': dt.datetime.now(),
             'sender_id': 41,
             'channel': 12,
             'content': 'Hi 👋'
@@ -27,6 +27,14 @@ class User :
         self.id=id
         self.name= name
 
+    def to_dict(self) -> dict :
+        dict = {'id' : self.id, 'name' : self.name}
+        return (dict)
+    
+    @classmethod
+    def from_dict(cls, user_as_dict: dict) -> 'User':
+        return(User(user_as_dict['id'], user_as_dict['name']))
+
 
 class Channel :
     def __init__(self, id: int, name: str, member_ids:list):
@@ -34,7 +42,14 @@ class Channel :
         self.name= name
         self.member_ids = member_ids
 
-
+    def to_dict(self) -> dict:
+        dict = {'id' : self.id, 'name' : self.name, "member_ids" : self.member_ids }
+        return (dict)
+    
+    @classmethod
+    def from_dict(cls, user_as_dict: dict) -> 'User':
+        return (Channel(user_as_dict['id'], user_as_dict['name'], user_as_dict['member_ids']))
+    
 class Message :
     def __init__(self, id: int, reception_date: str, sender_id: int, channel: int, content: str):
         self.id=id
@@ -43,24 +58,36 @@ class Message :
         self.channel=channel
         self.content = content
 
+    def to_dict(self) -> dict:
+        dict = {'id' : self.id, 'reception_date' : self.reception_date, "sender_id" : self.sender_id, "channel" : self.channel, 'content' :self.content }
+        return (dict)
+        
+    @classmethod
+    def from_dict(cls, user_as_dict: dict) -> 'User':
+        return (Message(user_as_dict['id'], user_as_dict['reception_date'], user_as_dict['sender_id'], user_as_dict['channel'], user_as_dict['content']))
+
 
 def load_server_data_from_file () :
     data = json.load(open("storage.json"))
+    L=[]
+
     L_user=[]
-    for user in data['users'] :
-        L_user.append(User(user['id'], user['name']))
-    data['users']=L_user
+    for user_dict in data['users'] :
+        L_user.append (User.from_dict(user_dict))
 
     L_channel=[]
-    for channel in data['channels'] :
-        L_channel.append(Channel(channel['id'], channel['name'], channel['member_ids']))
-    data['channels']=L_channel
+    for channel_dict in data['channels'] :
+        L_channel.append(Channel.from_dict(channel_dict))
 
     L_message=[]
-    for message in data['messages'] :
-        L_message.append(Message(message['id'], message['reception_date'], message['sender_id'], message['channel'], message['content']))
-    data['messages']=message
-    return (data)
+    for message_dict in data['messages'] :
+        L_message.append (Message.from_dict(message_dict))
+
+    L.append(L_user)
+    L.append(L_channel)
+    L.append(L_message)
+    
+    return (L)
 
 server_data = load_server_data_from_file ()
 
@@ -68,7 +95,7 @@ server_data = load_server_data_from_file ()
 #ajouter des utilisateurs
 def see_user () :
     L=""
-    for user in server_data ['users'] :
+    for user in server_data[0] :
         L+=str(user.id)+ ". " + user.name+ "\n"
     print ('\nLes utilisateurs sont :\n',L)
     return()
@@ -86,7 +113,7 @@ def retour () :
 #voir les groupes
 def see_channels() :
     L=""
-    for channel in server_data ['channels'] :
+    for channel in server_data[1] :
         L+=str(channel.id)+ ". " + channel.name+ "\n"
     print('\nLes groupes sont :\n', L)    
     return()       
@@ -96,10 +123,10 @@ def see_channels() :
 def see_messages(groupe) :
     L=[]
     bool = False
-    for messages in server_data['messages'] :
+    for messages in server_data[2] :
         if str(messages.channel) == groupe :
             bool = True
-            for user in server_data['users'] :
+            for user in server_data[0] :
                 if messages.sender_id == user.id :
                     L.append ((messages.reception_date, user.name, messages.content))
     #def obtenir_date(x):
@@ -122,11 +149,11 @@ def add_user() :
     while not bool :
         identifiant+=1
         bool = True
-        for user in server_data['users'] :
+        for user in server_data[0] :
             if user.id == identifiant :
                 bool = False
 
-    server_data ["users"].append ({'id': identifiant, 'name': nom})
+    server_data [0].append ({'id': identifiant, 'name': nom})
     serialisation(server_data)
     return()
 
@@ -140,19 +167,19 @@ def add_channel() :
     while not bool :
         identifiant+=1
         bool = True
-        for channel in server_data['channels'] :
+        for channel in server_data[1] :
             if channel.id == identifiant :
                 bool = False
 
     L=""
-    for user in server_data ['users'] :
+    for user in server_data [0] :
         L+=str(user.id) + ". " + user.name+ "\n"
     print ('\nLes utilisateurs sont :\n', L)
     member = input ("Quel est l'id des personnes que vous souhaitez ajouter dans le groupe?")
-    server_data ["channels"].append ({'id': identifiant, 'name': nom, 'member_ids' : member})
+    server_data [1].append ({'id': identifiant, 'name': nom, 'member_ids' : member})
     while member != 'non' : 
         member = input ("Souhaitez vous ajouter quelqu'un d'autre ?\nSi oui, tapez son id\nSi non, tapez non\n")
-        server_data ["channels"].append ({'id': identifiant, 'name': nom, 'member_ids' : member})
+        server_data [1].append ({'id': identifiant, 'name': nom, 'member_ids' : member})
     serialisation(server_data)
     return()
 
@@ -161,18 +188,19 @@ def add_messages(id_groupe) :
     print ("Les utilisateurs de ce groupe sont :\n", see_users_groupe (id_groupe))
     id_sender = input ("Quel est votre id ? ")
     content = input ("Ecrivez votre message : ")
-    reception_date = datetime.now()[:19]
+    reception_date = dt.datetime.now()
 
-    bool = False            # on attribue au message un id valable (pas déjà utilisé)
+
+           # on attribue au message un id valable (pas déjà utilisé)
     identifiant = 0
     while not bool :
         identifiant+=1
         bool = True
-        for channel in server_data['messages'] :
+        for channel in server_data[2] :
                 if channel.id == identifiant :
                     bool = False
 
-    server_data ["messages"].append ({'id': identifiant, 'reception_date': str(reception_date), 'sender_id' : int(id_sender), 'channel' : int(id_groupe), 'content' : content })
+    server_data [2] ({'id': identifiant, 'reception_date': str(reception_date)[:19], 'sender_id' : int(id_sender), 'channel' : int(id_groupe), 'content' : content })
     serialisation(server_data)
     return()
 
@@ -180,11 +208,11 @@ def add_messages(id_groupe) :
 #afficher les utilisateurs d'un groupe
 def see_users_groupe (id_groupe) :
     L=""
-    for channel in server_data['channels'] :
+    for channel in server_data[1] :
         if str(channel.id) == id_groupe :
             L_users = channel.member_ids 
     for id_membres in L_users :
-        for id_membres2 in server_data['users'] :
+        for id_membres2 in server_data[0] :
             if id_membres == id_membres2.id :
                 L+=str(id_membres)+". "+str(id_membres2.name)+"\n"
     return (L)
@@ -253,8 +281,22 @@ def fonction () :
 
 
 def serialisation(server_data):
+    L_user=[]
+    for user in server_data[0] :
+        L_user.append(User.to_dict(user))
+
+    L_channel=[]
+    for channel in server_data[1] :
+        L_channel.append(Channel.to_dict(channel))
+
+    L_message=[]
+    for message in server_data[2] :
+        L_message.append(Message.to_dict(message))
+
+    dict_tot = {"users" : L_user, "channels" : L_channel, "messages" : L_message}
+
     with open("storage.json", "w", encoding="utf-8") as f:
-        json.dump(server_data, f, ensure_ascii=False, indent=4)
+        json.dump(dict_tot, f, ensure_ascii=False, indent=4)
 
 
 fonction()

@@ -7,15 +7,8 @@
         {
             "id": 23,
             "name": "Bob"
-        },
-        {
-            "id": 1,
-            "name": "Chloe"
-        },
-        {
-            "id": 2,
-            "name": "Sovann"
         }
+
     ],
     "channels": [
         {
@@ -41,13 +34,7 @@
             "sender_id": 23,
             "channel": 12,
             "content": "yoooooo"
-        },
-        {
-            "id": 2,
-            "reception_date": "2026-11-03 15:34:32",
-            "sender_id": 41,
-            "channel": 12,
-            "content": "coucouuuuu"
         }
+        
     ]
 }
