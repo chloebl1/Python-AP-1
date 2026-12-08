@@ -191,7 +191,7 @@ def add_messages(id_groupe) :
     reception_date = dt.datetime.now()
 
 
-           # on attribue au message un id valable (pas déjà utilisé)
+    bool = False      # on attribue au message un id valable (pas déjà utilisé)
     identifiant = 0
     while not bool :
         identifiant+=1
@@ -200,7 +200,8 @@ def add_messages(id_groupe) :
                 if channel.id == identifiant :
                     bool = False
 
-    server_data [2] ({'id': identifiant, 'reception_date': str(reception_date)[:19], 'sender_id' : int(id_sender), 'channel' : int(id_groupe), 'content' : content })
+    server_data [2]
+    server_data [2].append (Message(identifiant, str(reception_date)[:19], int(id_sender), int(id_groupe), content ))
     serialisation(server_data)
     return()
 
