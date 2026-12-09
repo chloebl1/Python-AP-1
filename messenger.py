@@ -153,7 +153,7 @@ def add_user() :
             if user.id == identifiant :
                 bool = False
 
-    server_data [0].append ({'id': identifiant, 'name': nom})
+    server_data [0].append (User(identifiant, nom))
     serialisation(server_data)
     return()
 
@@ -176,10 +176,11 @@ def add_channel() :
         L+=str(user.id) + ". " + user.name+ "\n"
     print ('\nLes utilisateurs sont :\n', L)
     member = input ("Quel est l'id des personnes que vous souhaitez ajouter dans le groupe?")
-    server_data [1].append ({'id': identifiant, 'name': nom, 'member_ids' : member})
+    L_member = [member]
     while member != 'non' : 
         member = input ("Souhaitez vous ajouter quelqu'un d'autre ?\nSi oui, tapez son id\nSi non, tapez non\n")
-        server_data [1].append ({'id': identifiant, 'name': nom, 'member_ids' : member})
+        L_member.append(member)
+    server_data [1].append (Channel(identifiant, nom, L_member))
     serialisation(server_data)
     return()
 
